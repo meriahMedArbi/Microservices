@@ -1,0 +1,31 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: GATEWAY
+
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+      routes:
+        - id: biblio-service
+          uri: lb://BIBLIO-SERVICE
+          predicates:
+            - Path=/spring/**
+          filters:
+            - RewritePath=/spring/(?<remaining>.*), /${remaining}
+
+        - id: bibliotheque-service
+          uri: lb://BIBLIOTHEQUE-SERVICE
+          predicates:
+            - Path=/bibliotheque/**
+          filters:
+            - RewritePath=/bibliotheque/(?<remaining>.*), /${remaining}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
